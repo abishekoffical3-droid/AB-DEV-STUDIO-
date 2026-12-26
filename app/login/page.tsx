@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import {useState} from "react";
+import {Suspense,useState} from "react";
 import {useSearchParams} from "next/navigation";
 import {createClient} from "@/lib/supabase/client";
 
@@ -12,7 +12,7 @@ function friendlyError(message:string){
  if(m.includes("provider is not enabled")||m.includes("unsupported provider"))return "Social sign-in is not configured yet. Use email and password for now.";
  return message;
 }
-export default function Login(){
+function LoginInner(){
  const search=useSearchParams();
  const [email,setEmail]=useState("");
  const [password,setPassword]=useState("");
@@ -52,3 +52,6 @@ export default function Login(){
   </section>
  </main>;
 }
+
+
+export default function Login(){return <Suspense fallback={<main className="auth-screen"><p>Loading secure sign-in…</p></main>}><LoginInner/></Suspense>;}
