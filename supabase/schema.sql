@@ -151,3 +151,45 @@ revoke all on function public.handle_new_user() from public, anon, authenticated
 -- Supporting indexes added after the initial live security/performance review.
 create index if not exists audit_logs_actor_id_idx on public.audit_logs(actor_id);
 create index if not exists site_content_updated_by_idx on public.site_content(updated_by);
+
+-- Live platform access policies and profile email support.
+alter table public.profiles add column if not exists email text;
+drop policy if exists "Admin updates profiles" on public.profiles;
+create policy "Admin updates profiles" on public.profiles for update to authenticated
+using ((select auth.jwt())->'app_metadata'->>'role'='admin')
+with check ((select auth.jwt())->'app_metadata'->>'role'='admin');
+drop policy if exists "Public can submit contact inquiries" on public.contact_inquiries;
+create policy "Public can submit contact inquiries" on public.contact_inquiries for insert to anon,authenticated
+with check (status='new' and char_length(name) between 2 and 100 and char_length(email)<=254 and char_length(message) between 20 and 5000);
+drop policy if exists "Admin reads contact inquiries" on public.contact_inquiries;
+create policy "Admin reads contact inquiries" on public.contact_inquiries for select to authenticated
+using ((select auth.jwt())->'app_metadata'->>'role'='admin');
+drop policy if exists "Admin updates contact inquiries" on public.contact_inquiries;
+create policy "Admin updates contact inquiries" on public.contact_inquiries for update to authenticated
+using ((select auth.jwt())->'app_metadata'->>'role'='admin')
+with check ((select auth.jwt())->'app_metadata'->>'role'='admin');
+drop policy if exists "Admin creates product releases" on public.product_releases;
+create policy "Admin creates product releases" on public.product_releases for insert to authenticated
+with check ((select auth.jwt())->'app_metadata'->>'role'='admin');
+drop policy if exists "Admin updates product releases" on public.product_releases;
+create policy "Admin updates product releases" on public.product_releases for update to authenticated
+using ((select auth.jwt())->'app_metadata'->>'role'='admin')
+with check ((select auth.jwt())->'app_metadata'->>'role'='admin');
+drop policy if exists "Admin writes audit logs" on public.audit_logs;
+create policy "Admin writes audit logs" on public.audit_logs for insert to authenticated
+with check ((select auth.jwt())->'app_metadata'->>'role'='admin');
+grant insert on public.contact_inquiries to anon,authenticated;
+grant select,update on public.contact_inquiries to authenticated;
+grant insert,update on public.product_releases to authenticated;
+grant insert on public.audit_logs to authenticated;
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+begin
+  insert into public.profiles(id,display_name,email)
+  values(new.id,coalesce(new.raw_user_meta_data->>'display_name',new.raw_user_meta_data->>'full_name'),new.email)
+  on conflict(id) do update set email=excluded.email;
+  return new;
+end;
+$$;
+revoke all on function public.handle_new_user() from public, anon, authenticated;
