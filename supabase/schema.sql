@@ -193,3 +193,10 @@ begin
 end;
 $$;
 revoke all on function public.handle_new_user() from public, anon, authenticated;
+
+-- Consolidate owner/admin profile updates into one permissive policy.
+drop policy if exists "Admin updates profiles" on public.profiles;
+drop policy if exists "Profiles update own" on public.profiles;
+create policy "Profiles update own or admin" on public.profiles for update to authenticated
+using ((select auth.uid())=id or (select auth.jwt())->'app_metadata'->>'role'='admin')
+with check ((select auth.uid())=id or (select auth.jwt())->'app_metadata'->>'role'='admin');
