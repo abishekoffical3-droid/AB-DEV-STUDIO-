@@ -8,5 +8,5 @@ export default function sitemap():MetadataRoute.Sitemap{
   "/careers", "/blog", "/docs", "/faq", "/contact", "/releases",
   "/privacy", "/terms"
  ];
- return routes.map(path=>({url:new URL(path,base).toString(),lastModified:new Date(),changeFrequency:path==="/"?"weekly" as const:"monthly" as const,priority:path==="/"?1:path.startsWith("/products")?.8:.6}));
+ return routes.map(path=>({url:new URL(path,base).toString(),lastModified:new Date(),changeFrequency:path==="/"?"weekly" as const:"monthly" as const,priority:path==="/" ? 1 : path.startsWith("/products") ? 0.8 : 0.6}));
 }
