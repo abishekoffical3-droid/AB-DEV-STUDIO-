@@ -30,5 +30,16 @@ A multi-page company platform for AB DEV STUDIO, built with Next.js, TypeScript,
 - Contact inquiries are inserted only by a server endpoint using a server-only key.
 - Do not enable payments or software license activation until verified server-side workflows exist.
 
-## Status
-Public route foundation and auth flows are in progress. Supabase project provisioning, OAuth provider credentials, live schema application, admin data operations, notification delivery and production verification are still required before launch.
+## Supabase project
+- Dedicated project: `ab-dev-studio` (`xwkkgvogxtuybsfrfrel`)
+- Region: `ap-south-1` (Mumbai)
+- Live schema applied and verified; all eight public tables have RLS enabled.
+- Project cost quote at creation: $0/month.
+
+## Launch checklist
+- Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the deployment environment.
+- Configure Google and GitHub OAuth provider credentials and callback URLs in Supabase Auth.
+- Set a trusted `app_metadata.role=admin` for the first administrator using a secure server-side/admin workflow.
+- Configure server-only `SUPABASE_SERVICE_ROLE_KEY` for protected admin/contact endpoints; never expose it to the browser.
+- Configure an approved email delivery method before enabling contact notifications.
+- Run the production build and end-to-end auth/admin tests before launch.
