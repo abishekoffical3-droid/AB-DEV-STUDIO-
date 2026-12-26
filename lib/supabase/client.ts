@@ -1,7 +1,13 @@
 import { createBrowserClient } from "@supabase/ssr";
+
+// Supabase publishable keys are designed to be used in browser code.
+// The environment variables may override these project defaults in Vercel.
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://xwkkgvogxtuybsfrfrel.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY =
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  "sb_publishable_5r56_RoB_baxJuhsL2jRHQ_DKd_nd_1";
+
 export function createClient() {
- const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
- const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
- if(!url||!key) throw new Error("Supabase is not configured yet. Add the project URL and publishable key to environment variables.");
- return createBrowserClient(url,key);
+  return createBrowserClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 }
