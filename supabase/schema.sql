@@ -79,6 +79,13 @@ create table if not exists public.audit_logs (
   created_at timestamptz not null default now()
 );
 
+
+insert into public.products(slug,name,summary,status,is_public) values
+('priya-ai','PRIYA AI','Hands-free, voice-first assistant experience.','in_development',true),
+('nexora','NEXORA','A connected software platform in development.','in_development',true),
+('ab-dev-app-store','AB DEV APP STORE','A marketplace concept for trusted digital software.','in_development',true)
+on conflict(slug) do nothing;
+
 create index if not exists project_requests_user_created_idx on public.project_requests(user_id,created_at desc);
 create index if not exists support_tickets_user_created_idx on public.support_tickets(user_id,created_at desc);
 create index if not exists product_releases_product_date_idx on public.product_releases(product_id,released_at desc);
