@@ -101,29 +101,29 @@ alter table public.site_content enable row level security;
 alter table public.audit_logs enable row level security;
 
 drop policy if exists "Profiles select own or admin" on public.profiles;
-create policy "Profiles select own or admin" on public.profiles for select to authenticated using ((select auth.uid())=id or (auth.jwt()->'app_metadata'->>'role')='admin');
+create policy "Profiles select own or admin" on public.profiles for select to authenticated using ((select auth.uid())=id or ((select auth.jwt())->'app_metadata'->>'role')='admin');
 drop policy if exists "Profiles insert own" on public.profiles;
 create policy "Profiles insert own" on public.profiles for insert to authenticated with check ((select auth.uid())=id);
 drop policy if exists "Profiles update own" on public.profiles;
 create policy "Profiles update own" on public.profiles for update to authenticated using ((select auth.uid())=id) with check ((select auth.uid())=id);
 
 drop policy if exists "Project requests owner access" on public.project_requests;
-create policy "Project requests owner access" on public.project_requests for select to authenticated using ((select auth.uid())=user_id or (auth.jwt()->'app_metadata'->>'role')='admin');
+create policy "Project requests owner access" on public.project_requests for select to authenticated using ((select auth.uid())=user_id or ((select auth.jwt())->'app_metadata'->>'role')='admin');
 drop policy if exists "Project requests owner create" on public.project_requests;
 create policy "Project requests owner create" on public.project_requests for insert to authenticated with check ((select auth.uid())=user_id);
 drop policy if exists "Support tickets owner access" on public.support_tickets;
-create policy "Support tickets owner access" on public.support_tickets for select to authenticated using ((select auth.uid())=user_id or (auth.jwt()->'app_metadata'->>'role')='admin');
+create policy "Support tickets owner access" on public.support_tickets for select to authenticated using ((select auth.uid())=user_id or ((select auth.jwt())->'app_metadata'->>'role')='admin');
 drop policy if exists "Support tickets owner create" on public.support_tickets;
 create policy "Support tickets owner create" on public.support_tickets for insert to authenticated with check ((select auth.uid())=user_id);
 
 drop policy if exists "Public reads published products" on public.products;
-create policy "Public reads published products" on public.products for select to anon,authenticated using (is_public=true or (auth.jwt()->'app_metadata'->>'role')='admin');
+create policy "Public reads published products" on public.products for select to anon,authenticated using (is_public=true or ((select auth.jwt())->'app_metadata'->>'role')='admin');
 drop policy if exists "Public reads published releases" on public.product_releases;
-create policy "Public reads published releases" on public.product_releases for select to anon,authenticated using (published=true or (auth.jwt()->'app_metadata'->>'role')='admin');
+create policy "Public reads published releases" on public.product_releases for select to anon,authenticated using (published=true or ((select auth.jwt())->'app_metadata'->>'role')='admin');
 drop policy if exists "Admin manages site content" on public.site_content;
-create policy "Admin manages site content" on public.site_content for all to authenticated using ((auth.jwt()->'app_metadata'->>'role')='admin') with check ((auth.jwt()->'app_metadata'->>'role')='admin');
+create policy "Admin manages site content" on public.site_content for all to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin') with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
 drop policy if exists "Admin reads audit logs" on public.audit_logs;
-create policy "Admin reads audit logs" on public.audit_logs for select to authenticated using ((auth.jwt()->'app_metadata'->>'role')='admin');
+create policy "Admin reads audit logs" on public.audit_logs for select to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin');
 
 revoke all on public.contact_inquiries from anon,authenticated;
 grant select,insert,update on public.profiles to authenticated;
@@ -147,3 +147,7 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
 for each row execute procedure public.handle_new_user();
 revoke all on function public.handle_new_user() from public, anon, authenticated;
+
+-- Supporting indexes added after the initial live security/performance review.
+create index if not exists audit_logs_actor_id_idx on public.audit_logs(actor_id);
+create index if not exists site_content_updated_by_idx on public.site_content(updated_by);
