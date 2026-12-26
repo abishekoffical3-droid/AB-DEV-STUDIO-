@@ -1,0 +1,2 @@
+import {redirect} from "next/navigation";import {createClient} from "@/lib/supabase/server";import {SiteFrame} from "@/components/site-frame";import ProfileForm from "./profile-form";
+export default async function Settings(){let s;try{s=await createClient();}catch{redirect("/login?setup=supabase");}const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login");return <SiteFrame eyebrow="CLIENT PORTAL / SETTINGS" title="Your account settings." description="Manage the profile details associated with your account."><ProfileForm/></SiteFrame>}
