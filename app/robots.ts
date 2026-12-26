@@ -1,2 +1,8 @@
 import type {MetadataRoute} from "next";
-export default function robots():MetadataRoute.Robots{return {rules:{userAgent:"*",allow:"/",disallow:["/admin/","/dashboard/","/api/"]},...(process.env.NEXT_PUBLIC_SITE_URL?{sitemap:new URL("/sitemap.xml",process.env.NEXT_PUBLIC_SITE_URL).toString()}: {})};}
+export default function robots():MetadataRoute.Robots{
+ const base=process.env.NEXT_PUBLIC_SITE_URL;
+ return {rules:[
+  {userAgent:"*",allow:"/",disallow:["/admin/","/dashboard/","/api/","/auth/"]},
+  {userAgent:"GPTBot",disallow:"/"},
+ ],...(base?{sitemap:new URL("/sitemap.xml",base).toString(),host:base}: {})};
+}
