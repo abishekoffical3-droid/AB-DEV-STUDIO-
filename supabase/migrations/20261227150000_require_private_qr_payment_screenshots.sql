@@ -64,3 +64,61 @@ $$;
 
 revoke all on function public.submit_qr_payment(uuid,text,text,text,text,text) from public,anon;
 grant execute on function public.submit_qr_payment(uuid,text,text,text,text,text) to authenticated;
+
+create or replace function public.review_qr_payment(p_submission_id uuid,p_approve boolean)
+returns jsonb
+language plpgsql
+security definer
+set search_path=''
+as $$
+declare
+  v_admin uuid:=auth.uid();
+  v_submission public.payment_submissions%rowtype;
+begin
+  if v_admin is null or coalesce((auth.jwt()->'app_metadata'->>'role'),'')<>'admin' then
+    raise exception 'Admin access required';
+  end if;
+  select * into v_submission
+  from public.payment_submissions
+  where id=p_submission_id
+  for update;
+  if not found then raise exception 'Payment not found'; end if;
+  if v_submission.status<>'pending' then raise exception 'Payment already reviewed'; end if;
+
+  if p_approve and (
+    v_submission.screenshot_path is null
+    or v_submission.screenshot_sha256 is null
+    or not exists(
+      select 1 from storage.objects
+      where bucket_id='payment-proofs' and name=v_submission.screenshot_path
+    )
+  ) then
+    raise exception 'A stored payment screenshot is required before approval';
+  end if;
+
+  update public.payment_submissions
+  set status=case when p_approve then 'approved' else 'rejected' end,
+      reviewed_at=now(),reviewed_by=v_admin
+  where id=p_submission_id;
+
+  if p_approve then
+    update public.product_orders
+    set status='paid',verified_at=now()
+    where id=v_submission.order_id and status='pending';
+    if not found then raise exception 'Order is not pending'; end if;
+    insert into public.product_entitlements(user_id,product_id,order_id)
+    select user_id,product_id,id from public.product_orders where id=v_submission.order_id
+    on conflict(order_id) do nothing;
+  else
+    update public.product_orders set status='failed'
+    where id=v_submission.order_id and status='pending';
+  end if;
+
+  insert into public.audit_logs(actor_id,action,resource_type,resource_id,metadata)
+  values(v_admin,case when p_approve then 'payment.qr.approved' else 'payment.qr.rejected' end,
+    'payment_submission',p_submission_id::text,jsonb_build_object('order_id',v_submission.order_id));
+  return jsonb_build_object('submission_id',p_submission_id,'status',case when p_approve then 'approved' else 'rejected' end);
+end;
+$$;
+revoke all on function public.review_qr_payment(uuid,boolean) from public,anon;
+grant execute on function public.review_qr_payment(uuid,boolean) to authenticated;
