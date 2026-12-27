@@ -1,6 +1,5 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
-import {createAdminClient} from "@/lib/supabase/admin";
 
 async function admin(){
   const db=await createClient();
@@ -16,7 +15,7 @@ export async function GET(){
     .order("created_at",{ascending:false}).limit(200);
   if(error)return NextResponse.json({error:"Unable to load payment submissions."},{status:500});
 
-  const storage=createAdminClient().storage.from("payment-proofs");
+  const storage=db.storage.from("payment-proofs");
   const payments=await Promise.all((data||[]).map(async item=>{
     let screenshot_url:string|null=null;
     if(item.screenshot_path){
