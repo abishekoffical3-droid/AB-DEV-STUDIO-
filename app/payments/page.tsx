@@ -1,71 +1,7 @@
-import Link from "next/link";
-import Image from "next/image";
-import { ArrowUpRight, CreditCard, LockKeyhole, QrCode, ShieldCheck, ReceiptText } from "lucide-react";
-import { SiteFrame } from "@/components/site-frame";
-
-export const metadata = {
-  title: "Secure Payments",
-  description: "Bank QR payment information and secure hosted card checkout plans for AB DEV STUDIO customers.",
-};
-
-export default function PaymentsPage() {
-  return (
-    <SiteFrame
-      eyebrow="CUSTOMER CHECKOUT / PAYMENT INFORMATION"
-      title="Secure payments, with clear confirmation."
-      description="Use the bank QR only for an invoice issued by AB DEV STUDIO. Orders are marked paid only after the bank transaction is independently verified."
-    >
-      <section className="pay-security">
-        <div className="pay-security-icon"><ShieldCheck size={25}/></div>
-        <div>
-          <span className="pay-kicker">PAYMENT SECURITY PRINCIPLE</span>
-          <h2>Your card details stay with the payment provider.</h2>
-          <p>AB DEV STUDIO will never ask you to enter a card number, expiry date, PIN or CVV into a website form or send those details by message.</p>
-        </div>
-      </section>
-
-      <section className="pay-method pay-bank-live">
-        <div className="pay-method-top"><span>01 / BANK QR PAYMENT</span><QrCode size={22}/></div>
-        <h2>Laxmi Sunrise Bank</h2>
-        <p>Scan the official account QR below from your banking app. Before confirming, check the account holder shown by your banking app and pay only the exact amount on your AB DEV STUDIO invoice.</p>
-        <div className="pay-qr-frame">
-          <Image src="/payments/laxmi-sunrise-qr.svg" alt="AB DEV STUDIO bank payment QR for Laxmi Sunrise Bank" width={360} height={360} priority />
-        </div>
-        <p className="pay-qr-note"><b>Important:</b> The QR is linked to the account holder shown by your banking app. Confirm the recipient name before sending money. Do not pay without an invoice or order reference.</p>
-        <a className="pay-qr-download" href="/payments/laxmi-sunrise-qr.svg" download>Open / save bank QR <ArrowUpRight size={15}/></a>
-      </section>
-
-      <section className="pay-method">
-        <div className="pay-method-top"><span>02 / CARD CHECKOUT</span><CreditCard size={22}/></div>
-        <h2>Visa / Mastercard hosted checkout</h2>
-        <p>Card checkout is not active yet. We are preparing a provider-hosted payment flow so card details are entered only on the provider's secure checkout page, never on AB DEV STUDIO.</p>
-        <div className="pay-method-status"><i/> MERCHANT APPROVAL & PROVIDER VERIFICATION REQUIRED</div>
-      </section>
-
-      <section className="pay-provider">
-        <div className="pay-provider-mark"><LockKeyhole size={22}/></div>
-        <div>
-          <span className="pay-kicker">PAYMENT CONFIRMATION</span>
-          <h2>Payment is confirmed after verification.</h2>
-          <p>For QR payments, keep the bank transaction reference and send it with your invoice number through our contact page. A screenshot alone is not proof of payment. Paid downloads and licenses remain locked until the transaction is verified by the account holder or bank.</p>
-          <a href="https://docs.khalti.com/khalti-epayment/" target="_blank" rel="noreferrer">Payment provider documentation <ArrowUpRight size={14}/></a>
-        </div>
-      </section>
-
-      <section className="pay-steps">
-        <div className="pay-kicker">HOW TO PAY</div>
-        <div className="pay-step-grid">
-          <article><b>01</b><h3>Get an invoice</h3><p>Contact the studio and receive an invoice with the exact amount and order reference.</p></article>
-          <article><b>02</b><h3>Scan and confirm</h3><p>Check the recipient shown in your banking app, then pay the invoice amount.</p></article>
-          <article><b>03</b><h3>Verify the transfer</h3><p>Share the transaction reference. We confirm it before activating a purchase or license.</p></article>
-        </div>
-      </section>
-
-      <div className="pay-contact">
-        <div><ReceiptText size={21}/><span>Need an invoice or help with a bank transfer?</span></div>
-        <Link href="/contact">Contact the studio <ArrowUpRight size={16}/></Link>
-      </div>
-      <p className="pay-disclaimer">Never share your banking password, card PIN, CVV or one-time password with anyone. If your bank app displays an unexpected recipient, cancel the transfer and contact the studio.</p>
-    </SiteFrame>
-  );
-}
+"use client";
+import {useEffect,useState} from "react";import Link from "next/link";import {SiteFrame} from "@/components/site-frame";import {BankQr} from "./bank-qr";
+type Product={id:string;name:string;price_minor:number;currency:string};
+export default function PaymentsPage(){const [products,setProducts]=useState<Product[]>([]);const [user,setUser]=useState<any>(null);const [product,setProduct]=useState("");const [payer,setPayer]=useState("");const [reference,setReference]=useState("");const [note,setNote]=useState("");const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);
+useEffect(()=>{fetch("/api/payments/products").then(r=>r.json()).then(j=>{setProducts(j.products||[]);if(j.products?.[0])setProduct(j.products[0].id)});import("@/lib/supabase/client").then(({createClient})=>createClient().auth.getUser().then(({data})=>setUser(data.user)));},[]);
+async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage("");try{const r=await fetch("/api/payments/qr",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({product_id:product,payer_name:payer,transaction_reference:reference,note})});const j=await r.json();if(!r.ok)throw new Error(j.error);setMessage("Reference submitted. Your order is pending until the bank credit is independently checked.");setReference("");setNote("");}catch(e){setMessage(e instanceof Error?e.message:"Unable to submit payment reference.");}finally{setBusy(false);}}
+return <SiteFrame eyebrow="CUSTOMER CHECKOUT / PAYMENT INFORMATION" title="Secure payments, with clear confirmation." description="Choose a paid product, pay the exact invoice amount, and submit the bank transaction reference. Product access is granted only after a manual bank reconciliation."><section className="pay-security"><div><span className="pay-kicker">PAYMENT SECURITY</span><h2>Never enter card or banking credentials on this website.</h2><p>Card checkout is not active. We do not collect card numbers, PINs, CVVs or one-time passwords.</p></div></section><section className="pay-method pay-bank-live"><div className="pay-method-top"><span>01 / BANK QR PAYMENT</span></div><h2>Laxmi Sunrise Bank</h2><div className="pay-qr-frame"><BankQr/></div><p><b>Beneficiary shown by this QR: SANJAY DARJI.</b> This is the account name encoded in the QR, not an AB DEV STUDIO company account. Before paying, confirm the recipient in your own banking app and only proceed when it matches the invoice instructions you received.</p><p className="pay-qr-note">Account type: Sunrise Savings. Bank code: LXBLNPKA. Never share banking passwords, PINs, OTPs or card security codes.</p></section><section className="pay-method"><div className="pay-method-top"><span>02 / SUBMIT PAYMENT REFERENCE</span></div><h2>Purchase verification</h2>{!user?<div className="market-login"><p>Sign in is required to create an order and submit a payment reference.</p><Link className="inner-button" href="/login?next=/payments">Sign in to continue ↗</Link></div>:<form className="inner-form" onSubmit={submit}><label>Paid product<select value={product} onChange={e=>setProduct(e.target.value)} required>{products.map(p=><option key={p.id} value={p.id}>{p.name} — {new Intl.NumberFormat("en-NP",{style:"currency",currency:p.currency||"NPR"}).format(p.price_minor/100)}</option>)}</select></label><label>Payer name<input value={payer} onChange={e=>setPayer(e.target.value)} minLength={2} maxLength={120} required/></label><label>Bank transaction reference<input value={reference} onChange={e=>setReference(e.target.value)} minLength={4} maxLength={120} required/></label><label>Optional note<textarea value={note} onChange={e=>setNote(e.target.value)} maxLength={1000}/></label><button className="inner-button" disabled={busy||!products.length}>{busy?"Submitting…":"Submit reference for verification ↗"}</button>{message&&<p className="inner-note" role="status">{message}</p>}<p className="inner-note">Submitting a reference does not confirm payment. An administrator must independently verify the bank credit before paid access is activated.</p></form>}{!products.length&&<p className="inner-note">No paid products are currently available for purchase.</p>}</section><section className="pay-method"><div className="pay-method-top"><span>03 / CARD CHECKOUT</span></div><h2>Hosted card payments</h2><p>Visa and Mastercard checkout remains disabled until an eligible merchant account is approved and secure provider verification is configured. No card details are collected here.</p></section><div className="pay-contact"><Link href="/contact">Need an invoice or payment support? Contact the studio ↗</Link></div></SiteFrame>}
