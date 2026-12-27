@@ -12,6 +12,31 @@ values ('payment-proofs','payment-proofs',false,5242880,array['image/jpeg','imag
 on conflict (id) do update
 set public=false,file_size_limit=5242880,allowed_mime_types=array['image/jpeg','image/png','image/webp'];
 
+
+drop policy if exists "Payment proofs upload own folder" on storage.objects;
+create policy "Payment proofs upload own folder"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id='payment-proofs'
+  and (storage.foldername(name))[1]=(select auth.uid())::text
+);
+
+drop policy if exists "Payment proofs admin read" on storage.objects;
+create policy "Payment proofs admin read"
+on storage.objects for select to authenticated
+using (
+  bucket_id='payment-proofs'
+  and (select auth.jwt())->'app_metadata'->>'role'='admin'
+);
+
+drop policy if exists "Payment proofs owner cleanup" on storage.objects;
+create policy "Payment proofs owner cleanup"
+on storage.objects for delete to authenticated
+using (
+  bucket_id='payment-proofs'
+  and (storage.foldername(name))[1]=(select auth.uid())::text
+);
+
 drop function if exists public.submit_qr_payment(uuid,text,text,text);
 create or replace function public.submit_qr_payment(
   p_product_id uuid,
