@@ -1,0 +1,33 @@
+create table if not exists public.user_notifications(id uuid primary key default gen_random_uuid(),user_id uuid not null references auth.users(id) on delete cascade,title text not null check(char_length(title) between 1 and 120),body text not null default '' check(char_length(body)<=500),href text not null default '/dashboard',read_at timestamptz,created_at timestamptz not null default now());
+create index if not exists user_notifications_user_created_idx on public.user_notifications(user_id,created_at desc);
+alter table public.user_notifications enable row level security;
+drop policy if exists "Users read own notifications" on public.user_notifications;
+create policy "Users read own notifications" on public.user_notifications for select to authenticated using((select auth.uid())=user_id);
+drop policy if exists "Users update own notifications" on public.user_notifications;
+create policy "Users update own notifications" on public.user_notifications for update to authenticated using((select auth.uid())=user_id) with check((select auth.uid())=user_id);
+revoke all on public.user_notifications from anon;grant select,update on public.user_notifications to authenticated;
+create or replace function public.notify_account_event() returns trigger language plpgsql security definer set search_path='' as $$
+declare v_uid uuid; v_title text; v_body text;
+begin
+ if TG_TABLE_NAME='payment_submissions' then if TG_OP<>'UPDATE' or old.status is not distinct from new.status then return new; end if; v_uid:=new.user_id;v_title:='Payment status updated';v_body:='Your payment reference is now '||coalesce(new.status,'updated')||'.';
+ elsif TG_TABLE_NAME='collaboration_requests' then if TG_OP<>'UPDATE' or old.status is not distinct from new.status then return new; end if;v_uid:=new.user_id;v_title:='Collaboration application updated';v_body:='Your application status is now '||coalesce(new.status,'updated')||'.';
+ elsif TG_TABLE_NAME='product_entitlements' then if TG_OP<>'INSERT' then return new;end if;v_uid:=new.user_id;v_title:='Product access granted';v_body:='A product has been added to your account.';
+ else return new;end if;
+ if v_uid is not null then insert into public.user_notifications(user_id,title,body,href) values(v_uid,v_title,v_body,'/dashboard');end if;return new;
+end;$$;
+revoke all on function public.notify_account_event() from public,anon,authenticated;
+drop trigger if exists payment_submission_notify_user on public.payment_submissions;
+create trigger payment_submission_notify_user after update of status on public.payment_submissions for each row execute function public.notify_account_event();
+drop trigger if exists collaboration_request_notify_user on public.collaboration_requests;
+create trigger collaboration_request_notify_user after update of status on public.collaboration_requests for each row execute function public.notify_account_event();
+drop trigger if exists entitlement_notify_user on public.product_entitlements;
+create trigger entitlement_notify_user after insert on public.product_entitlements for each row execute function public.notify_account_event();
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('avatars','avatars',true,5242880,array['image/jpeg','image/png','image/webp']) on conflict(id) do update set public=true,file_size_limit=5242880,allowed_mime_types=array['image/jpeg','image/png','image/webp'];
+drop policy if exists "Public avatar images are readable" on storage.objects;
+create policy "Public avatar images are readable" on storage.objects for select using(bucket_id='avatars');
+drop policy if exists "Users upload own avatar" on storage.objects;
+create policy "Users upload own avatar" on storage.objects for insert to authenticated with check(bucket_id='avatars' and (storage.foldername(name))[1]=(select auth.uid())::text);
+drop policy if exists "Users update own avatar" on storage.objects;
+create policy "Users update own avatar" on storage.objects for update to authenticated using(bucket_id='avatars' and (storage.foldername(name))[1]=(select auth.uid())::text) with check(bucket_id='avatars' and (storage.foldername(name))[1]=(select auth.uid())::text);
+drop policy if exists "Users delete own avatar" on storage.objects;
+create policy "Users delete own avatar" on storage.objects for delete to authenticated using(bucket_id='avatars' and (storage.foldername(name))[1]=(select auth.uid())::text);
