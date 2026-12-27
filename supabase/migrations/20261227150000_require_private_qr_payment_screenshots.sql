@@ -36,7 +36,7 @@ begin
   if char_length(trim(coalesce(p_payer_name,''))) not between 2 and 120 then raise exception 'Enter the payer name'; end if;
   if char_length(trim(coalesce(p_transaction_reference,''))) not between 4 and 120 then raise exception 'Enter a valid transaction reference'; end if;
   if char_length(coalesce(p_note,''))>1000 then raise exception 'Payment note is too long'; end if;
-  if coalesce(p_screenshot_path,'') !~ ('^'||v_user::text||'/[0-9a-f-]{36}/[0-9a-f-]{36}\\.(jpg|png|webp)$') then
+  if coalesce(p_screenshot_path,'') !~ ('^'||v_user::text||'/[0-9a-f-]{36}/[0-9a-f-]{36}\.(jpg|png|webp)$') then
     raise exception 'A valid payment screenshot is required';
   end if;
   if coalesce(p_screenshot_sha256,'') !~ '^[0-9a-f]{64}$' then raise exception 'Invalid screenshot fingerprint'; end if;
