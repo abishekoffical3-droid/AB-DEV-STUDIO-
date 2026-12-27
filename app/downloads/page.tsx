@@ -8,7 +8,7 @@ export default async function Downloads(){
  const visible=(products||[]).map((p:any)=>({...p,product_releases:(p.product_releases||[]).filter((r:any)=>r.published).sort((a:any,b:any)=>new Date(b.released_at||0).getTime()-new Date(a.released_at||0).getTime())}));
  const ids=visible.flatMap((p:any)=>p.product_releases.map((r:any)=>r.id));
  let counts:Record<string,number>={};
- if(ids.length){const {data}=await supabase.from("download_events").select("release_id").in("release_id",ids);for(const row of data||[])counts[row.release_id]=(counts[row.release_id]||0)+1;}
+ if(ids.length){const {data}=await supabase.rpc("get_public_download_counts",{p_release_ids:ids});for(const row of data||[])counts[row.release_id]=Number(row.download_count)||0;}
  return <SiteFrame eyebrow="OFFICIAL SOFTWARE LIBRARY" title="Downloads built for real work." description="Discover official AB DEV STUDIO apps and releases. Each release includes its version, channel and verified download activity. Sign in is required before downloading.">
  <div className="market-toolbar"><span>OFFICIAL RELEASES · {ids.length} PUBLISHED BUILDS</span><Link href="/dashboard">MY LIBRARY ↗</Link></div>
  <div className="market-grid">{visible.map((p:any)=><article className="market-card" key={p.id}><div className="market-card-top"><span>{p.is_paid?"PAID APP":"FREE DOWNLOAD"}</span><span>{p.download_enabled?"AVAILABLE":"COMING SOON"}</span></div><div className="market-app-mark">{p.name.slice(0,2).toUpperCase()}</div><h2>{p.name}</h2><p>{p.summary||"Official software from AB DEV STUDIO."}</p><div className="market-price">{p.is_paid?(p.price_minor!=null?new Intl.NumberFormat("en-NP",{style:"currency",currency:p.currency||"NPR"}).format(p.price_minor/100):"Price to be announced"):"Free"}</div>
