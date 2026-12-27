@@ -3,7 +3,7 @@ import {createClient} from "@/lib/supabase/server";
 async function admin(){const db=await createClient();const {data:{user}}=await db.auth.getUser();return user?.app_metadata?.role==="admin"?db:null;}
 export async function GET(){
  const db=await admin();if(!db)return NextResponse.json({error:"Admin access required."},{status:403});
- const {data,error}=await db.from("payment_submissions").select("id,payer_name,transaction_reference,note,status,created_at,reviewed_at,product_orders!inner(id,amount_minor,currency,status,products(name),profiles:user_id)").order("created_at",{ascending:false}).limit(200);
+ const {data,error}=await db.from("payment_submissions").select("id,payer_name,transaction_reference,note,status,created_at,reviewed_at,product_orders!inner(id,amount_minor,currency,status,products(name))").order("created_at",{ascending:false}).limit(200);
  if(error)return NextResponse.json({error:"Unable to load payment submissions."},{status:500});
  return NextResponse.json({payments:data||[]});
 }
