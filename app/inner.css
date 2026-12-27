@@ -34,3 +34,10 @@
 .pay-contact>a{font-size:11px;color:#b7f477}
 .pay-disclaimer{font:10px/1.8 'DM Sans',sans-serif;color:#77847e;margin:5px 0 30px}
 @media(max-width:650px){.pay-security,.pay-provider{grid-template-columns:1fr;padding:21px}.pay-method-grid,.pay-step-grid{grid-template-columns:1fr}.pay-contact{align-items:flex-start;flex-direction:column}}
+
+.pay-bank-live{margin-top:22px;max-width:780px}
+.pay-qr-frame{display:flex;justify-content:center;align-items:center;width:min(100%,390px);margin:24px auto 16px;padding:14px;background:#fff;border-radius:16px;box-shadow:0 0 34px rgba(255,54,88,.13)}
+.pay-qr-frame img{display:block;width:100%;height:auto;object-fit:contain}
+.pay-qr-note{max-width:720px!important;margin:12px auto!important;color:#c6cbd2!important}
+.pay-qr-download{display:inline-flex;align-items:center;gap:8px;color:#ff7188;font-size:12px;margin-top:10px}
+@media(max-width:650px){.pay-bank-live{padding:18px}.pay-qr-frame{padding:8px}}
