@@ -1,7 +1,6 @@
 import {createHash,randomUUID} from "node:crypto";
 import {NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
-import {createAdminClient} from "@/lib/supabase/admin";
 
 export const runtime="nodejs";
 const MAX_BYTES=5*1024*1024;
@@ -15,12 +14,13 @@ function validImage(bytes:Buffer,type:string){
 
 export async function POST(request:Request){
   let storagePath="";
+  let db:Awaited<ReturnType<typeof createClient>>|null=null;
   try{
     const origin=request.headers.get("origin");
     if(origin&&new URL(origin).origin!==new URL(request.url).origin)
       return NextResponse.json({error:"Invalid request origin."},{status:403});
 
-    const db=await createClient();
+    db=await createClient();
     const {data:{user}}=await db.auth.getUser();
     if(!user)return NextResponse.json({error:"Sign in before submitting payment proof."},{status:401});
 
@@ -47,8 +47,7 @@ export async function POST(request:Request){
     const extension=type==="image/jpeg"?"jpg":type==="image/png"?"png":"webp";
     const submissionFolder=randomUUID();
     storagePath=`${user.id}/${submissionFolder}/${randomUUID()}.${extension}`;
-    const admin=createAdminClient();
-    const {error:uploadError}=await admin.storage.from("payment-proofs").upload(storagePath,bytes,{
+    const {error:uploadError}=await db.storage.from("payment-proofs").upload(storagePath,bytes,{
       contentType:type,cacheControl:"0",upsert:false
     });
     if(uploadError)throw new Error("Unable to securely store the payment screenshot.");
@@ -58,14 +57,14 @@ export async function POST(request:Request){
       p_note:note,p_screenshot_path:storagePath,p_screenshot_sha256:sha256
     });
     if(error){
-      await admin.storage.from("payment-proofs").remove([storagePath]);
+      await db.storage.from("payment-proofs").remove([storagePath]);
       storagePath="";
       const duplicate=/duplicate key|unique constraint/i.test(error.message);
       return NextResponse.json({error:duplicate?"This transaction reference or screenshot has already been submitted.":"Unable to submit this payment. Check the details and try again."},{status:duplicate?409:400});
     }
     return NextResponse.json({ok:true,submission_id:data,status:"pending",message:"Proof received. Download access stays locked until an administrator verifies the actual bank credit."},{status:201});
   }catch(error){
-    if(storagePath){try{await createAdminClient().storage.from("payment-proofs").remove([storagePath]);}catch{}}
+    if(storagePath&&db){try{await db.storage.from("payment-proofs").remove([storagePath]);}catch{}}
     return NextResponse.json({error:error instanceof Error?error.message:"Payment submission is temporarily unavailable."},{status:500});
   }
 }
