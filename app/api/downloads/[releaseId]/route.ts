@@ -5,7 +5,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{releaseId:s
  if(!/^[0-9a-f-]{36}$/i.test(releaseId))return NextResponse.json({error:"Invalid release."},{status:400});
  const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();
- if(!user)return NextResponse.redirect(new URL("/login?next=/downloads",process.env.NEXT_PUBLIC_SITE_URL||"https://ab-dev-studio.vercel.app"));
+ if(!user)return NextResponse.redirect(new URL("/login?next=/downloads",new URL(_request.url).origin));
  const {data:release,error}=await supabase.from("product_releases").select("id,download_url,published,products!inner(is_public,is_paid,download_enabled)").eq("id",releaseId).eq("published",true).single();
  if(error||!release)return NextResponse.json({error:"This release is not available."},{status:404});
  const product=(release as any).products;
