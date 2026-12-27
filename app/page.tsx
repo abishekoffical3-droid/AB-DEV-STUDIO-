@@ -1,5 +1,6 @@
 import Link from "next/link";
-import {ArrowRight,ArrowUpRight,AudioLines,Blocks,Code2,Command,Download,Globe2,Menu,Mic2,MonitorSmartphone,MoveUpRight,ShieldCheck,Sparkles,Zap} from "lucide-react";\nimport {AccountNavLink} from "@/components/account-nav-link";
+import {ArrowRight,ArrowUpRight,AudioLines,Blocks,Code2,Command,Download,Globe2,Menu,Mic2,MonitorSmartphone,MoveUpRight,ShieldCheck,Sparkles,Zap} from "lucide-react";
+import {AccountNavLink} from "@/components/account-nav-link";
 
 const products=[
  {number:"01",kind:"FLAGSHIP · ANDROID",name:"PRIYA AI",line:"Your voice. Your device. Your command.",description:"A hands-free assistant experience designed to make everyday phone interactions more natural through voice, intelligent assistance and supported device actions.",platform:"ANDROID",href:"/products/priya-ai",accent:"mint",icon:AudioLines,features:["Voice-first interaction","Hands-free phone workflows","Personal assistant experience"]},
