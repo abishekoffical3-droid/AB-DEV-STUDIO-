@@ -61,3 +61,49 @@
 @keyframes refCoreSignal{0%,100%{transform:scale(.98);opacity:.35}50%{transform:scale(1.06);opacity:.9}}
 @keyframes refParticlePulse{0%,100%{opacity:.45;transform:scale(.75)}50%{opacity:1;transform:scale(1.5)}}
 @media(prefers-reduced-motion:reduce){.ref-orb-glow,.ref-orb-core:after,.ref-orb-ring,.ref-orb-particle{animation:none!important}}
+
+/* AB DEV STUDIO marketplace and motion refresh */
+:root{--bg:#101216;--panel:#191d24;--text:#f4f4f5;--muted:#b0b4bd;--line:rgba(255,255,255,.14);--accent-red:#ff3658}
+body{background:#101216}
+.inner-site{background:#101216!important}
+.inner-card,.inner-list a,.pay-method,.pay-security,.pay-provider{background-color:#171b22!important}
+.ref-home{background:#101216!important}
+.ref-topline{background:#11151a!important}
+.ref-orb-stage{perspective:900px}
+.ref-orb-ring{border-color:rgba(255,48,82,.34)!important;box-shadow:0 0 26px rgba(255,48,82,.12),inset 0 0 24px rgba(255,48,82,.08);animation:abOrbitFloat 12s ease-in-out infinite}
+.ref-orb-ring.ring-a{animation-duration:10s}
+.ref-orb-ring.ring-b{animation-duration:14s;animation-direction:reverse}
+.ref-orb-ring.ring-c{animation-duration:18s}
+.ref-orb-glow{background:radial-gradient(circle,rgba(255,38,78,.23),rgba(255,38,78,.06) 42%,transparent 72%)!important;animation:abCorePulse 5s ease-in-out infinite}
+.ref-orb-particle{background:#ff3b5e!important;box-shadow:0 0 16px #ff3658,0 0 34px #ff365866;animation:abParticleDrift 7s ease-in-out infinite alternate}
+.ref-orb-particle.p2{animation-delay:-2s}.ref-orb-particle.p3{animation-delay:-4s}.ref-orb-particle.p4{animation-delay:-1s}
+.ref-orb-core{box-shadow:0 0 90px rgba(255,38,78,.18),inset 0 0 32px rgba(255,38,78,.15)!important}
+@keyframes abOrbitFloat{0%,100%{transform:rotate(-22deg) scale(1)}50%{transform:rotate(22deg) scale(1.045)}}
+@keyframes abCorePulse{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes abParticleDrift{from{translate:-9px -12px;opacity:.55}to{translate:13px 16px;opacity:1}}
+.google-signin{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:8px;padding:13px 16px;font-weight:600;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.google-signin svg{width:19px;height:19px}.google-signin:hover{transform:translateY(-2px);box-shadow:0 8px 24px #0005}.google-signin:disabled{opacity:.65;cursor:wait}
+.market-toolbar,.market-foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:22px 0;border-bottom:1px solid var(--line);font:10px var(--mono);letter-spacing:.12em;color:#c4c7ce}
+.market-toolbar a,.market-foot a{color:#ff617a}
+.market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:30px 0}
+.market-card{border:1px solid var(--line);background:linear-gradient(145deg,#1a1e26,#14171d);padding:25px;min-width:0}
+.market-card-top{display:flex;justify-content:space-between;gap:12px;color:#ff7188;font:9px var(--mono);letter-spacing:.1em}
+.market-app-mark{width:62px;height:62px;border:1px solid #ff4968aa;border-radius:18px;display:grid;place-items:center;margin:30px 0 18px;font:800 25px var(--display);color:#ff617a;background:#ff365812;box-shadow:0 0 34px #ff365815}
+.market-card h2{font:700 24px var(--display);margin:0 0 10px}.market-card>p{color:#b5bac3;font-size:13px;line-height:1.7}
+.market-price{font:700 18px var(--display);color:#ff8799;margin:18px 0}
+.market-release{border-top:1px solid var(--line);padding:17px 0;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.market-release>div:first-child{display:grid;gap:5px}.market-release small,.market-checksum{font:9px var(--mono);color:#aeb3bd;overflow-wrap:anywhere}
+.market-download-count{font:10px var(--mono);color:#ff8a9e}.market-action{grid-column:1/-1;display:flex;justify-content:center;padding:12px;background:#ff3658;color:white;font-size:12px;font-weight:700;transition:transform .2s,filter .2s}.market-action:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.market-disabled,.market-empty{grid-column:1/-1;color:#aeb4be;font-size:12px;padding:12px 0}
+.market-login{border:1px solid var(--line);padding:30px;margin:35px 0}.market-tags{display:flex;gap:8px;flex-wrap:wrap}.market-tags span{border:1px solid var(--line);padding:6px 9px;font-size:10px;color:#ff9aaa}
+.market-review-list{display:grid;gap:12px;padding:30px 0}.market-review{border:1px solid var(--line);padding:20px;background:#171b22}.market-review span{float:right;color:#ff617a}.market-review p{color:#b7bdc6;font-size:13px;line-height:1.7}
+.market-admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.market-reject{border:1px solid #ff647a;background:transparent;color:#ff8799;padding:12px 16px;cursor:pointer}
+.inner-button,.ref-button,.ref-text-link,.inner-cta{transition:transform .2s,filter .2s,box-shadow .2s}.inner-button:hover,.ref-button:hover,.inner-cta:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 8px 24px #ff365822}
+@media(max-width:760px){.market-grid{grid-template-columns:1fr}.market-toolbar{font-size:9px}.market-release{grid-template-columns:1fr}.market-download-count{grid-row:2}.market-action{grid-column:1}.market-admin-actions>*{flex:1}}
+@media(prefers-reduced-motion:reduce){.ref-orb-ring,.ref-orb-glow,.ref-orb-particle{animation:none!important}.google-signin,.market-action,.inner-button{transition:none}}
+
+.market-admin-toggle{display:flex;align-items:center;gap:10px;margin:18px 0;color:#d5d8df;font-size:12px}
+.market-admin-toggle input{width:17px;height:17px;accent-color:#ff3658}
+.market-admin-price{display:grid;grid-template-columns:1fr 140px;gap:12px;margin:15px 0}
+.market-admin-price label{display:grid;gap:7px;color:#c3c8d1;font-size:11px}
+.market-admin-price input,.market-admin-price select{width:100%;background:#10141a;border:1px solid #414752;color:#fff;padding:12px}

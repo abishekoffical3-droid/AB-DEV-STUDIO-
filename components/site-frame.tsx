@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-const nav=[["About","/about"],["Services","/services"],["Products","/products"],["Projects","/projects"],["GitHub","/projects"],["Team","/team"],["FAQ","/faq"],["Releases","/releases"],["Payments","/payments"]];
+const nav=[["About","/about"],["Services","/services"],["Downloads","/downloads"],["Projects","/projects"],["GitHub","/projects"],["Team","/team"],["FAQ","/faq"],["Releases","/releases"],["Payments","/payments"],["Collaborate","/collaborate"],["Reviews","/reviews"],["Collaborators","/collaborators"]];
 export function SiteFrame({children,eyebrow,title,description}:{children:React.ReactNode;eyebrow:string;title:string;description:string}) {
  return <div className="inner-site"><div className="inner-top"><Link className="inner-brand" href="/">AB<span>/</span>DEV STUDIO</Link><nav>{nav.map(([n,u])=><Link key={u} href={u}>{n}</Link>)}</nav><Link className="inner-login" href="/login">Sign in <ArrowUpRight size={14}/></Link></div><main><header className="inner-hero"><div className="inner-eyebrow">{eyebrow}</div><h1>{title}</h1><p>{description}</p></header>{children}</main><footer className="inner-footer"><Link className="inner-brand" href="/">AB<span>/</span>DEV STUDIO</Link><span>Independent technology company · Nepal</span><div><Link href="/careers">Careers</Link><Link href="/blog">Journal</Link><Link href="/docs">Docs</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div></footer></div>
 }
