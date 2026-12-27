@@ -107,3 +107,58 @@ body{background:#101216}
 .market-admin-price{display:grid;grid-template-columns:1fr 140px;gap:12px;margin:15px 0}
 .market-admin-price label{display:grid;gap:7px;color:#c3c8d1;font-size:11px}
 .market-admin-price input,.market-admin-price select{width:100%;background:#10141a;border:1px solid #414752;color:#fff;padding:12px}
+
+
+/* Member portal refresh: black, signal red and controlled green accents */
+.portal-shell{width:min(1160px,calc(100% - 48px));margin:34px auto 90px}
+.portal-heading{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:28px}
+.portal-kicker{font:10px var(--mono);letter-spacing:.17em;color:#ff637a;text-transform:uppercase}
+.portal-heading h1{font:800 clamp(30px,4vw,46px)/1.08 var(--display);letter-spacing:-.055em;margin:10px 0}
+.portal-heading p{color:#aab1ba;font-size:13px;margin:0;line-height:1.7}
+.portal-profile-link,.portal-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid #ff526b;background:linear-gradient(110deg,#ff3658,#d91e42);color:white;padding:12px 17px;border-radius:9px;font-size:12px;font-weight:700;box-shadow:0 8px 26px #ff36581c;transition:.2s}
+.portal-profile-link:hover,.portal-button:hover{transform:translateY(-2px);box-shadow:0 12px 30px #ff365838;filter:brightness(1.08)}
+.portal-overview{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:18px;margin-bottom:18px}
+.portal-panel{background:linear-gradient(145deg,#171a20,#101216);border:1px solid #ffffff16;border-radius:16px;padding:23px;min-width:0;box-shadow:0 16px 40px #0002}
+.portal-identity{display:flex;align-items:center;gap:17px}
+.portal-avatar{width:76px;height:76px;flex:0 0 76px;border-radius:50%;border:2px solid #ff526b;padding:3px;object-fit:cover;background:#252a31}
+.portal-avatar-fallback{display:grid;place-items:center;background:#241219;color:#ff8194;font:800 26px var(--display)}
+.portal-identity h2{font:700 20px var(--display);margin:0 0 5px;overflow-wrap:anywhere}
+.portal-identity p{font-size:12px;color:#aeb5bf;margin:0;overflow-wrap:anywhere}
+.portal-chip{display:inline-flex;margin-top:10px;padding:5px 9px;border-radius:30px;border:1px solid #00d99555;color:#61e9b8;font:9px var(--mono);letter-spacing:.1em}
+.portal-mini-label{font:9px var(--mono);letter-spacing:.14em;color:#ff7186;margin-bottom:13px}
+.portal-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.portal-stat{padding:17px;border:1px solid #ffffff13;border-radius:12px;background:#0e1014}
+.portal-stat strong{display:block;font:800 27px var(--display);color:#f6f7f8}
+.portal-stat span{display:block;margin-top:5px;color:#9da5af;font-size:10px}
+.portal-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 28px}
+.portal-shortcut{display:flex;flex-direction:column;gap:8px;padding:17px;border:1px solid #ffffff18;border-radius:12px;background:#14171d;transition:.2s}
+.portal-shortcut:hover{border-color:#00d99588;transform:translateY(-2px);background:#101b18}
+.portal-shortcut b{font:700 13px var(--display)}
+.portal-shortcut span{font-size:11px;line-height:1.6;color:#a5adb7}
+.portal-section{margin-top:24px}
+.portal-section h2{font:700 18px var(--display);margin:0 0 13px}
+.portal-list{display:grid;gap:9px}
+.portal-list-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 15px;border:1px solid #ffffff12;border-radius:10px;background:#111419;font-size:12px}
+.portal-list-row span:last-child{color:#ff8496;font:10px var(--mono);text-transform:uppercase}
+.portal-empty{padding:16px;border:1px dashed #ffffff24;border-radius:10px;color:#a3abb4;font-size:12px}
+.portal-bottom-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:25px}
+.portal-secondary{display:inline-flex;align-items:center;justify-content:center;border:1px solid #ffffff25;background:#171a20;color:#e7e9ed;padding:11px 15px;border-radius:9px;font-size:11px;font-weight:600;transition:.2s}
+.portal-secondary:hover{border-color:#00d995;color:#75edc4}
+.portal-signout{border:1px solid #ff526b;background:transparent;color:#ff8194;padding:11px 15px;border-radius:9px;font-size:11px;cursor:pointer}
+.portal-settings{display:grid;grid-template-columns:minmax(250px,.7fr) minmax(0,1.3fr);gap:20px;align-items:start;margin:30px auto 80px;width:min(1000px,calc(100% - 48px))}
+.portal-settings-intro{padding:25px;border:1px solid #ffffff18;border-radius:16px;background:radial-gradient(circle at 10% 0%,#ff36581c,transparent 65%),#14171d}
+.portal-settings-intro h2{font:800 25px var(--display);margin:0 0 10px}
+.portal-settings-intro p{font-size:12px;line-height:1.8;color:#aeb5bf}
+.portal-form{display:grid;gap:15px;padding:24px;border:1px solid #ffffff18;border-radius:16px;background:#14171d}
+.portal-form label{display:grid;gap:7px;color:#d8dce2;font-size:11px;font-weight:600}
+.portal-form input{width:100%;min-width:0;background:#0c0f13;color:#f4f5f7;border:1px solid #343943;border-radius:8px;padding:12px 13px;font:12px var(--sans);outline:none}
+.portal-form input:focus{border-color:#00d995;box-shadow:0 0 0 3px #00d99517}
+.portal-form input:disabled{color:#929aa4;background:#111419}
+.portal-form .portal-button{width:max-content;min-width:150px;cursor:pointer}
+.portal-form .portal-button:disabled{opacity:.6;cursor:wait;transform:none}
+.portal-form-note{font-size:11px;color:#68e6b6;margin:0}
+.portal-form-error{font-size:11px;color:#ff8194;margin:0}
+.portal-avatar-preview{display:flex;align-items:center;gap:14px;margin-bottom:5px}
+.portal-avatar-preview img{width:66px;height:66px;object-fit:cover;border-radius:50%;border:2px solid #ff526b}
+.portal-avatar-preview span{font-size:11px;color:#aab2bc;line-height:1.6}
+@media(max-width:760px){.portal-shell{width:calc(100% - 30px);margin-top:24px}.portal-heading{align-items:flex-start;flex-direction:column}.portal-overview,.portal-settings{grid-template-columns:1fr}.portal-stat-grid{gap:8px}.portal-stat{padding:13px}.portal-stat strong{font-size:23px}.portal-shortcuts{grid-template-columns:1fr}.portal-list-row{align-items:flex-start;flex-direction:column;gap:6px}.portal-settings{width:calc(100% - 30px)}}
