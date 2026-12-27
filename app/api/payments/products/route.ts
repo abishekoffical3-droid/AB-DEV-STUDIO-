@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";import {createClient} from "@/lib/supabase/server";
+export async function GET(){const db=await createClient();const {data,error}=await db.from("products").select("id,name,price_minor,currency").eq("is_public",true).eq("is_paid",true).gt("price_minor",0).order("name");if(error)return NextResponse.json({error:"Unable to load paid products."},{status:500});return NextResponse.json({products:data||[]});}

@@ -1,10 +1,4 @@
-import {NextResponse} from "next/server";
-import {createClient} from "@/lib/supabase/server";
-export async function GET(){
-  const db=await createClient();const {data:{user}}=await db.auth.getUser();
-  if(!user)return NextResponse.json({error:"Unauthorized"},{status:401});
-  if(user.app_metadata?.role!=="admin")return NextResponse.json({error:"Forbidden"},{status:403});
-  const {data,error}=await db.from("contact_inquiries").select("id,name,email,company,inquiry_type,message,status,created_at").order("created_at",{ascending:false}).limit(100);
-  if(error)return NextResponse.json({error:"Unable to load inquiries."},{status:500});
-  return NextResponse.json({inquiries:data});
-}
+import {NextResponse} from "next/server";import {createClient} from "@/lib/supabase/server";
+async function admin(){const db=await createClient();const {data:{user}}=await db.auth.getUser();return user?.app_metadata?.role==="admin"?db:null;}
+export async function GET(){const db=await admin();if(!db)return NextResponse.json({error:"Admin access required."},{status:403});const {data,error}=await db.from("contact_inquiries").select("id,name,email,company,inquiry_type,message,status,created_at").order("created_at",{ascending:false}).limit(100);if(error)return NextResponse.json({error:"Unable to load inquiries."},{status:500});return NextResponse.json({inquiries:data});}
+export async function PATCH(request:Request){const db=await admin();if(!db)return NextResponse.json({error:"Admin access required."},{status:403});try{const b=await request.json();const id=String(b.id||""),status=String(b.status||"");if(!/^[0-9a-f-]{36}$/i.test(id)||!["new","reviewing","replied","closed"].includes(status))return NextResponse.json({error:"Invalid inquiry status."},{status:400});const {data,error}=await db.from("contact_inquiries").update({status}).eq("id",id).select("id,status").single();if(error)throw error;return NextResponse.json({inquiry:data});}catch{return NextResponse.json({error:"Unable to update inquiry."},{status:400});}}
