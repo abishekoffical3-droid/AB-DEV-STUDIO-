@@ -101,3 +101,9 @@ body{background:#101216}
 .inner-button,.ref-button,.ref-text-link,.inner-cta{transition:transform .2s,filter .2s,box-shadow .2s}.inner-button:hover,.ref-button:hover,.inner-cta:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 8px 24px #ff365822}
 @media(max-width:760px){.market-grid{grid-template-columns:1fr}.market-toolbar{font-size:9px}.market-release{grid-template-columns:1fr}.market-download-count{grid-row:2}.market-action{grid-column:1}.market-admin-actions>*{flex:1}}
 @media(prefers-reduced-motion:reduce){.ref-orb-ring,.ref-orb-glow,.ref-orb-particle{animation:none!important}.google-signin,.market-action,.inner-button{transition:none}}
+
+.market-admin-toggle{display:flex;align-items:center;gap:10px;margin:18px 0;color:#d5d8df;font-size:12px}
+.market-admin-toggle input{width:17px;height:17px;accent-color:#ff3658}
+.market-admin-price{display:grid;grid-template-columns:1fr 140px;gap:12px;margin:15px 0}
+.market-admin-price label{display:grid;gap:7px;color:#c3c8d1;font-size:11px}
+.market-admin-price input,.market-admin-price select{width:100%;background:#10141a;border:1px solid #414752;color:#fff;padding:12px}
