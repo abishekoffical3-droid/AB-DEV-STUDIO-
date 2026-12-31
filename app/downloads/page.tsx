@@ -6,7 +6,7 @@ export default async function Downloads(){
  const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();
  let entitledProductIds=new Set<string>();if(user){const {data:entitlements}=await supabase.from("product_entitlements").select("product_id").eq("user_id",user.id);entitledProductIds=new Set((entitlements||[]).map((x:any)=>x.product_id));}
- const [{data:products},{data:reviews}]=await Promise.all([supabase.from("products").select("id,name,slug,summary,is_paid,price_minor,currency,download_enabled,product_releases(id,version,channel,release_notes,download_url,checksum_sha256,released_at,published)").eq("is_public",true).order("created_at",{ascending:false}),supabase.from("product_reviews").select("product_id,rating")]);
+ const [{data:products},{data:reviews}]=await Promise.all([supabase.from("products").select("id,name,slug,summary,is_paid,price_minor,currency,download_enabled,product_releases(id,version,channel,release_notes,download_url,storage_path,checksum_sha256,released_at,published)").eq("is_public",true).order("created_at",{ascending:false}),supabase.from("product_reviews").select("product_id,rating")]);
  const ratingStats:Record<string,{sum:number;count:number}>={};for(const review of reviews||[]){ratingStats[review.product_id]??={sum:0,count:0};ratingStats[review.product_id].sum+=review.rating;ratingStats[review.product_id].count++;}
  const visible=(products||[]).map((p:any)=>({...p,product_releases:(p.product_releases||[]).filter((r:any)=>r.published).sort((a:any,b:any)=>new Date(b.released_at||0).getTime()-new Date(a.released_at||0).getTime())}));
  const ids=visible.flatMap((p:any)=>p.product_releases.map((r:any)=>r.id));
