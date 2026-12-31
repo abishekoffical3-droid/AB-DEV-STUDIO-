@@ -68,7 +68,8 @@ const structuredData = {
     {
       "@type": "Person",
       "@id": siteUrl + "/#founder",
-      name: "ABISHEK OFFICAL",
+      name: "KARAN BAHADUR BHUSAL DARJI",
+      alternateName: "ABISHEK OFFICAL",
       url: siteUrl,
       sameAs: [
         "https://github.com/abishekoffical3-droid",
